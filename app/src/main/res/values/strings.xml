@@ -29,4 +29,5 @@
     <string name="toast_nfc_check_success">체크 성공!</string>
     <string name="toast_nfc_check_fail">체크 실패</string>
     <string name="toast_please_set_nfc_id">NFC ID를 등록해주세요.</string>
+    <string name="toast_please_on_nfc">NFC를 켜 주세요.</string>
 </resources>

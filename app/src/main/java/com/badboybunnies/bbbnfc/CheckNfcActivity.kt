@@ -7,6 +7,7 @@ import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.NfcF
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.view.View
@@ -120,6 +121,11 @@ class CheckNfcActivity : AppCompatActivity() {
 
     public override fun onResume() {
         super.onResume()
+        if (!nfcAdapter.isEnabled) {
+            Toast.makeText(this, getString(R.string.toast_please_on_nfc), Toast.LENGTH_LONG).show()
+            val nfcSettingsIntent = Intent(Settings.ACTION_NFC_SETTINGS)
+            startActivity(nfcSettingsIntent)
+        }
         if (nfcCheckState == NfcCheckState.ENABLED) {
             nfcAdapter.enableForegroundDispatch(this, pendingIntent, intentFiltersArray, null)
         }
