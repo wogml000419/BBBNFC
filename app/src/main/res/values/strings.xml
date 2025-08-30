@@ -21,7 +21,12 @@
     <string name="title_set_nfc">NFC 등록</string>
     <string name="button_to_check">확인 모드로</string>
     <string name="button_to_set">설정 모드로</string>
-    <string name="button_nfc_check_start">NFC 확인 시작</string>
-    <string name="checking_nfc">NFC 확인중...</string>
+    <string name="button_nfc_check_start">NFC 인식 시작</string>
+    <string name="checking_nfc">NFC 인식중...</string>
     <string name="button_nfc_check_cancel">취소</string>
+    <string name="text_current_nfc_id">"현재 등록된 ID: "</string>
+    <string name="toast_nfc_set_success">NFC ID가 갱신되었습니다.</string>
+    <string name="toast_nfc_check_success">체크 성공!</string>
+    <string name="toast_nfc_check_fail">체크 실패</string>
+    <string name="toast_please_set_nfc_id">NFC ID를 등록해주세요.</string>
 </resources>
