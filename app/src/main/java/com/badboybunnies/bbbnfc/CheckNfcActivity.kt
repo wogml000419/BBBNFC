@@ -7,6 +7,7 @@ import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.NfcF
 import android.os.Bundle
+import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.Button
@@ -37,7 +38,7 @@ class CheckNfcActivity : AppCompatActivity() {
         NOT_ENABLED,
         ENABLED,
     }
-    private var nfcCheckState = NfcCheckState.NOT_ENABLED
+    private var nfcCheckState = NfcCheckState.ENABLED
 
     private lateinit var nfcId: List<Byte>
 
@@ -101,10 +102,15 @@ class CheckNfcActivity : AppCompatActivity() {
             onNfcEnableChanged(false)
         }
 
-        // TODO: 저장된 nfc id 가져오기
-        nfcId = emptyList()
+        val pref = getSharedPreferences("nfcIdCache", MODE_PRIVATE)
+        val cachedNfcId = pref.getString("nfcId", null)
+        if (cachedNfcId != null && cachedNfcId.isNotEmpty()) {
+            setCurrentNfcId(Base64.decode(cachedNfcId, Base64.DEFAULT).toList())
+        } else {
+            setCurrentNfcId(emptyList())
+        }
         setCurrentMode(if (nfcId.isEmpty()) Mode.SET else Mode.CHECK)
-        onNfcEnableChanged(false)
+        onNfcEnableChanged(nfcCheckState == NfcCheckState.ENABLED)
     }
 
     public override fun onPause() {
@@ -114,12 +120,8 @@ class CheckNfcActivity : AppCompatActivity() {
 
     public override fun onResume() {
         super.onResume()
-        Log.d("BBBNFC", "onResume called. nfcCheckState: $nfcCheckState")
         if (nfcCheckState == NfcCheckState.ENABLED) {
-            Log.d("BBBNFC", "Attempting to enable foreground dispatch.")
             nfcAdapter.enableForegroundDispatch(this, pendingIntent, intentFiltersArray, null)
-        } else {
-            Log.d("BBBNFC", "Foreground dispatch not enabled because nfcCheckState is not ENABLED.")
         }
     }
 
@@ -147,7 +149,6 @@ class CheckNfcActivity : AppCompatActivity() {
     }
 
     fun onNfcEnableChanged(enabled: Boolean) {
-        Log.d("BBBNFC", "onNfcEnableChanged called with enabled: $enabled") // Add this log
         val boolToVisibility = { b: Boolean ->
             if (b) View.VISIBLE else View.INVISIBLE
         }
@@ -156,7 +157,6 @@ class CheckNfcActivity : AppCompatActivity() {
         nfcCheckingText.visibility = boolToVisibility(enabled)
         nfcCheckState = if (enabled) NfcCheckState.ENABLED else NfcCheckState.NOT_ENABLED
         if (enabled) {
-            Log.d("BBBNFC", "Actually calling nfcAdapter.enableForegroundDispatch from onNfcEnableChanged")
             nfcAdapter.enableForegroundDispatch(this, pendingIntent, intentFiltersArray, null)
         }
         else {
@@ -181,6 +181,7 @@ class CheckNfcActivity : AppCompatActivity() {
     fun setCurrentNfcId(id: List<Byte>) {
         nfcId = id
         nfcIdText.text = getString(R.string.text_current_nfc_id) + id.toString()
-        // TODO: 저장
+        val pref = getSharedPreferences("nfcIdCache", MODE_PRIVATE)
+        pref.edit().putString("nfcId", Base64.encodeToString(id.toByteArray(), Base64.DEFAULT)).apply()
     }
 }
